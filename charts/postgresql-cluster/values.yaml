@@ -55,3 +55,34 @@ databases:
     extensions: []
   - name: litellm
     extensions: []
+  # Produtos Ogdo Tech (somente desenvolvimento por enquanto). Senha na coleção Vault "ogdotech" (separada do homelab):
+  # mount ogdotech, path <produto>/database-dev, chave `password` (a mesma senha vai na DATABASE_URL do backend).
+  - name: aluga_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: aluga-ai/database-dev
+    # o schema do Aluga Aí (db/00_shim.sql) cria schemas e papéis no banco
+    createrole: true
+  - name: assina_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: assina-ai/database-dev
+  - name: lembra_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: lembra-ai/database-dev
+  - name: poupa_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: poupa-ai/database-dev
+  - name: viaja_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: viaja-ai/database-dev
+
+# Papéis globais sem login que o Aluga Aí espera (Supabase-like). Criados aqui porque BYPASSRLS exige superusuário.
+extraRoles:
+  - name: anon
+  - name: authenticated
+  - name: service_role
+    bypassrls: true
