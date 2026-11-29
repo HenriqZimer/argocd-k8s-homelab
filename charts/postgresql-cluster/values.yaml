@@ -63,6 +63,8 @@ databases:
     vaultPath: aluga-ai/database-dev
     # o schema do Aluga Aí (db/00_shim.sql) cria schemas e papéis no banco
     createrole: true
+    # criados pelo shim; o CNPG concede a participação para o app poder assumi-los (set role)
+    inRoles: [anon, authenticated, service_role]
   - name: assina_dev
     extensions: []
     vaultMount: ogdotech
