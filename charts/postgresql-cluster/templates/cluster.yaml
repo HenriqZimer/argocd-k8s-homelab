@@ -45,6 +45,11 @@ spec:
         {{- if .createrole }}
         createrole: true
         {{- end }}
+        {{- with .inRoles }}
+        # papéis do shim (anon/authenticated/service_role): sem isso o app não consegue `set role` e a RLS quebra
+        inRoles:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         passwordSecret:
           name: postgresql-{{ .name | replace "_" "-" }}-credentials
       {{- end }}
