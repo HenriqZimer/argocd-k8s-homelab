@@ -42,7 +42,20 @@ spec:
         # defaults que o webhook do CNPG preenche; explicitos para o Argo nao ver diff
         inherit: true
         connectionLimit: -1
+        {{- if .createrole }}
+        createrole: true
+        {{- end }}
         passwordSecret:
           name: postgresql-{{ .name | replace "_" "-" }}-credentials
+      {{- end }}
+      {{- range $.Values.extraRoles }}
+      # papéis sem login que o schema de algum app espera já existir (o dono do banco não consegue criar BYPASSRLS)
+      - name: {{ .name }}
+        ensure: present
+        login: false
+        inherit: true
+        {{- if .bypassrls }}
+        bypassrls: true
+        {{- end }}
       {{- end }}
   {{- end }}
