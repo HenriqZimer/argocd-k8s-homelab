@@ -81,6 +81,11 @@ databases:
     extensions: []
     vaultMount: ogdotech
     vaultPath: viaja-ai/database-dev
+  # Avisa Aí como produto Ogdo Tech: banco novo (avisa_dev, avisa_staging e avisa_prod são do Avisa antigo e não mudam)
+  - name: avisa_ai_dev
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: avisa-ai/database-dev
 
 # Papéis globais sem login que o Aluga Aí espera (Supabase-like). Criados aqui porque BYPASSRLS exige superusuário.
 extraRoles:
