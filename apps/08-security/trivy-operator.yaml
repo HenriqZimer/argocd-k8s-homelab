@@ -1,28 +1,30 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: trivy-operator
-  namespace: development
-  annotations:
-    argocd.argoproj.io/sync-wave: "5"
-spec:
-  project: homelab
-  sources:
-    - repoURL: https://aquasecurity.github.io/helm-charts/
-      chart: trivy-operator
-      targetRevision: "0.37.0"
-      helm:
-        valueFiles:
-          - $values/values/security/trivy-operator.yaml
-    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
-      targetRevision: main
-      ref: values
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: security
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+# PAUSADO em 02/12/2026: cluster sem recurso (kube-apiserver saturado nos dois control planes).
+# Para religar: apague este cabeçalho, descomente o resto (sed 's/^#~ //') e dê push. Os volumes (PVCs) foram mantidos.
+#~ apiVersion: argoproj.io/v1alpha1
+#~ kind: Application
+#~ metadata:
+#~   name: trivy-operator
+#~   namespace: development
+#~   annotations:
+#~     argocd.argoproj.io/sync-wave: "5"
+#~ spec:
+#~   project: homelab
+#~   sources:
+#~     - repoURL: https://aquasecurity.github.io/helm-charts/
+#~       chart: trivy-operator
+#~       targetRevision: "0.37.0"
+#~       helm:
+#~         valueFiles:
+#~           - $values/values/security/trivy-operator.yaml
+#~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+#~       targetRevision: main
+#~       ref: values
+#~   destination:
+#~     server: https://kubernetes.default.svc
+#~     namespace: security
+#~   syncPolicy:
+#~     automated:
+#~       prune: true
+#~       selfHeal: true
+#~     syncOptions:
+#~       - CreateNamespace=true

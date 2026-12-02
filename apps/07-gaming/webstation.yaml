@@ -1,31 +1,33 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: webstation
-  namespace: development
-  annotations:
-    argocd.argoproj.io/sync-wave: "1"
-spec:
-  project: homelab
-  sources:
-    - repoURL: https://henriqzimer.github.io/webstation-helm-chart
-      chart: webstation
-      targetRevision: "0.1.0"
-      helm:
-        valueFiles:
-          - $values/values/gaming/webstation.yaml
-    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
-      targetRevision: main
-      ref: values
-    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
-      targetRevision: main
-      path: charts/webstation-extras
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: gaming
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+# PAUSADO em 02/12/2026: cluster sem recurso (kube-apiserver saturado nos dois control planes).
+# Para religar: apague este cabeçalho, descomente o resto (sed 's/^#~ //') e dê push. Os volumes (PVCs) foram mantidos.
+#~ apiVersion: argoproj.io/v1alpha1
+#~ kind: Application
+#~ metadata:
+#~   name: webstation
+#~   namespace: development
+#~   annotations:
+#~     argocd.argoproj.io/sync-wave: "1"
+#~ spec:
+#~   project: homelab
+#~   sources:
+#~     - repoURL: https://henriqzimer.github.io/webstation-helm-chart
+#~       chart: webstation
+#~       targetRevision: "0.1.0"
+#~       helm:
+#~         valueFiles:
+#~           - $values/values/gaming/webstation.yaml
+#~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+#~       targetRevision: main
+#~       ref: values
+#~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+#~       targetRevision: main
+#~       path: charts/webstation-extras
+#~   destination:
+#~     server: https://kubernetes.default.svc
+#~     namespace: gaming
+#~   syncPolicy:
+#~     automated:
+#~       prune: true
+#~       selfHeal: true
+#~     syncOptions:
+#~       - CreateNamespace=true

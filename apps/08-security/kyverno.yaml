@@ -1,39 +1,41 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: kyverno
-  namespace: development
-  annotations:
-    argocd.argoproj.io/sync-wave: "5"
-spec:
-  project: homelab
-  sources:
-    - repoURL: https://kyverno.github.io/kyverno/
-      chart: kyverno
-      targetRevision: "3.9.2"
-      helm:
-        valueFiles:
-          - $values/values/security/kyverno.yaml
-    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
-      targetRevision: main
-      ref: values
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: security
-  # O chart renderiza "labels: {}" e "annotations: {}" nas CRDs de policies.kyverno.io; o API server
-  # descarta o mapa vazio, entao o Argo via diff eterno (OutOfSync) so por isso.
-  ignoreDifferences:
-    - group: apiextensions.k8s.io
-      kind: CustomResourceDefinition
-      jsonPointers:
-        - /metadata/labels
-        - /metadata/annotations
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-      # CRDs de policy report do Kyverno estouram o limite de 262144 bytes
-      # da annotation last-applied-configuration do apply client-side.
-      - ServerSideApply=true
+# PAUSADO em 02/12/2026: cluster sem recurso (kube-apiserver saturado nos dois control planes).
+# Para religar: apague este cabeçalho, descomente o resto (sed 's/^#~ //') e dê push. Os volumes (PVCs) foram mantidos.
+#~ apiVersion: argoproj.io/v1alpha1
+#~ kind: Application
+#~ metadata:
+#~   name: kyverno
+#~   namespace: development
+#~   annotations:
+#~     argocd.argoproj.io/sync-wave: "5"
+#~ spec:
+#~   project: homelab
+#~   sources:
+#~     - repoURL: https://kyverno.github.io/kyverno/
+#~       chart: kyverno
+#~       targetRevision: "3.9.2"
+#~       helm:
+#~         valueFiles:
+#~           - $values/values/security/kyverno.yaml
+#~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+#~       targetRevision: main
+#~       ref: values
+#~   destination:
+#~     server: https://kubernetes.default.svc
+#~     namespace: security
+#~   # O chart renderiza "labels: {}" e "annotations: {}" nas CRDs de policies.kyverno.io; o API server
+#~   # descarta o mapa vazio, entao o Argo via diff eterno (OutOfSync) so por isso.
+#~   ignoreDifferences:
+#~     - group: apiextensions.k8s.io
+#~       kind: CustomResourceDefinition
+#~       jsonPointers:
+#~         - /metadata/labels
+#~         - /metadata/annotations
+#~   syncPolicy:
+#~     automated:
+#~       prune: true
+#~       selfHeal: true
+#~     syncOptions:
+#~       - CreateNamespace=true
+#~       # CRDs de policy report do Kyverno estouram o limite de 262144 bytes
+#~       # da annotation last-applied-configuration do apply client-side.
+#~       - ServerSideApply=true

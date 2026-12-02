@@ -1,29 +1,31 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: goldilocks
-  namespace: development
-  annotations:
-    argocd.argoproj.io/sync-wave: "6"
-spec:
-  project: homelab
-  sources:
-    - repoURL: https://charts.fairwinds.com/stable
-      chart: goldilocks
-      targetRevision: "11.2.0"
-      helm:
-        valueFiles:
-          - $values/values/scheduling/goldilocks.yaml
-          - $values/values/scheduling/goldilocks-resources.yaml
-    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
-      targetRevision: main
-      ref: values
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: scheduling
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+# PAUSADO em 02/12/2026: cluster sem recurso (kube-apiserver saturado nos dois control planes).
+# Para religar: apague este cabeçalho, descomente o resto (sed 's/^#~ //') e dê push. Os volumes (PVCs) foram mantidos.
+#~ apiVersion: argoproj.io/v1alpha1
+#~ kind: Application
+#~ metadata:
+#~   name: goldilocks
+#~   namespace: development
+#~   annotations:
+#~     argocd.argoproj.io/sync-wave: "6"
+#~ spec:
+#~   project: homelab
+#~   sources:
+#~     - repoURL: https://charts.fairwinds.com/stable
+#~       chart: goldilocks
+#~       targetRevision: "11.2.0"
+#~       helm:
+#~         valueFiles:
+#~           - $values/values/scheduling/goldilocks.yaml
+#~           - $values/values/scheduling/goldilocks-resources.yaml
+#~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+#~       targetRevision: main
+#~       ref: values
+#~   destination:
+#~     server: https://kubernetes.default.svc
+#~     namespace: scheduling
+#~   syncPolicy:
+#~     automated:
+#~       prune: true
+#~       selfHeal: true
+#~     syncOptions:
+#~       - CreateNamespace=true
