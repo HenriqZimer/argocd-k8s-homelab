@@ -86,6 +86,12 @@ databases:
     extensions: []
     vaultMount: ogdotech
     vaultPath: avisa-ai/database-dev
+  # Produção do Aluga Aí. ATENÇÃO: crie antes a senha no Vault (ogdotech, path aluga-ai/database-production, chave `password`; o script
+  # gitops/scripts/aluga-producao-segredos.sh faz isso); sem ela o papel não é criado.
+  - name: aluga_prod
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: aluga-ai/database-production
 
 # Papéis globais sem login que o Aluga Aí espera (Supabase-like). Criados aqui porque BYPASSRLS exige superusuário.
 extraRoles:
