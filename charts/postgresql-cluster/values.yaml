@@ -86,6 +86,11 @@ databases:
     extensions: []
     vaultMount: ogdotech
     vaultPath: avisa-ai/database-dev
+  # Assina Aí em produção: banco e usuário assina_prod. Grave a senha ANTES (gitops/scripts/assina-producao.sh), senão o Secret não existe.
+  - name: assina_prod
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: assina-ai/database-production
 
 # Papéis globais sem login que o Aluga Aí espera (Supabase-like). Criados aqui porque BYPASSRLS exige superusuário.
 extraRoles:
