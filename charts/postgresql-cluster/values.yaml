@@ -73,6 +73,11 @@ databases:
     extensions: []
     vaultMount: ogdotech
     vaultPath: lembra-ai/database-dev
+  # Produção do Lembra Aí. ATENÇÃO: crie antes a senha no Vault (ogdotech, path lembra-ai/database-production, chave `password`); sem ela o papel não é criado.
+  - name: lembra_prod
+    extensions: []
+    vaultMount: ogdotech
+    vaultPath: lembra-ai/database-production
   - name: poupa_dev
     extensions: []
     vaultMount: ogdotech
