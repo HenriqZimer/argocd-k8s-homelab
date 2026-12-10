@@ -1,0 +1,5 @@
+apiVersion: v2
+name: kyverno-policies
+description: Lightweight Audit-mode guardrail policies for k8s-homelab
+type: application
+version: 0.1.0
