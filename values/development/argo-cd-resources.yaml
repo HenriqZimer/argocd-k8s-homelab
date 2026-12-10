@@ -4,13 +4,16 @@
 # zapdos (8GB) chegou a 87% de requests e o OOM controller do Talos matava pods; o moltres
 # (32GB) tem folga. Tolera o taint de GPU (nao usa a GPU) e prefere o moltres.
 controller:
+  env:
+  - name: GOMEMLIMIT
+    value: 2560MiB
   resources:
     requests:
       cpu: 100m
       memory: 768Mi
     limits:
-      cpu: 1000m
-      memory: 2Gi
+      cpu: 2000m
+      memory: 3Gi
   tolerations:
   - key: nvidia.com/gpu
     operator: Exists

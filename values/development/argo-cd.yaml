@@ -447,6 +447,11 @@ configs:
     # (e.g.)
     # otlp.address: ''
     server.insecure: "true"
+    # Reduz paralelismo de reconciliacao (defaults: 20/10/20) para evitar pico de RAM
+    # (OOMKill no startup) e aliviar o kube-apiserver nos control planes.
+    controller.status.processors: "5"
+    controller.operation.processors: "3"
+    controller.kubectl.parallelism.limit: "5"
 
   # Argo CD RBAC policy configuration
   ## Ref: https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/rbac.md
