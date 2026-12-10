@@ -1,107 +1,96 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-requests-limits
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  validationFailureAction: Audit
-  background: true
-  rules:
-    - name: check-container-resources
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        any:
-          - resources:
-              namespaces:
-                - kube-system
-                - security
-                - cnpg-system
-                - scheduling
-                - networking
-                - monitoring
-      validate:
-        message: "Containers must define resources.requests.cpu, resources.requests.memory, and resources.limits.memory."
-        pattern:
-          spec:
-            containers:
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
-                  limits:
-                    memory: "?*"
+  failurePolicy: Ignore
+  validationActions:
+    - Audit
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - security
+            - cnpg-system
+            - scheduling
+            - networking
+            - monitoring
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          has(c.resources) &&
+          has(c.resources.requests) && ('cpu' in c.resources.requests) && ('memory' in c.resources.requests) &&
+          has(c.resources.limits) && ('memory' in c.resources.limits)
+        )
+      message: "Containers must define resources.requests.cpu, resources.requests.memory, and resources.limits.memory."
 ---
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: disallow-privileged-containers
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  validationFailureAction: Audit
-  background: true
-  rules:
-    - name: check-privileged-containers
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        any:
-          - resources:
-              namespaces:
-                - kube-system
-                - storage
-                - monitoring
-                - scheduling
-      validate:
-        message: "Privileged mode is disallowed. Set securityContext.privileged to false or leave it unset."
-        pattern:
-          spec:
-            =(ephemeralContainers):
-              - =(securityContext):
-                  =(privileged): false
-            =(initContainers):
-              - =(securityContext):
-                  =(privileged): false
-            containers:
-              - =(securityContext):
-                  =(privileged): false
+  failurePolicy: Ignore
+  validationActions:
+    - Audit
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - storage
+            - monitoring
+            - scheduling
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged)) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged))
+      message: "Privileged mode is disallowed. Set securityContext.privileged to false or leave it unset."
 ---
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: disallow-latest-tag
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  validationFailureAction: Audit
-  background: true
-  rules:
-    - name: validate-image-tag
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        any:
-          - resources:
-              namespaces:
-                - kube-system
-      validate:
-        message: "Container images must not use the ':latest' tag."
-        pattern:
-          spec:
-            =(ephemeralContainers):
-              - image: "!*:latest"
-            =(initContainers):
-              - image: "!*:latest"
-            containers:
-              - image: "!*:latest"
+  failurePolicy: Ignore
+  validationActions:
+    - Audit
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c, !c.image.endsWith(':latest')) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !c.image.endsWith(':latest'))) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c, !c.image.endsWith(':latest')))
+      message: "Container images must not use the ':latest' tag."
