@@ -1,0 +1,47 @@
+# KEDA HTTP Add-on - habilita scale-to-zero sob demanda por trafego HTTP.
+# Defaults do chart sobem 3 replicas de scaler + 3 de interceptor (250m CPU cada);
+# para homelab, 1 replica de cada componente com limites enxutos basta.
+crds:
+  install: true
+
+operator:
+  replicas: 1
+  pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 10m
+      memory: 24Mi
+    limits:
+      cpu: 100m
+      memory: 96Mi
+
+scaler:
+  replicas: 1
+  pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 10m
+      memory: 24Mi
+    limits:
+      cpu: 100m
+      memory: 96Mi
+
+interceptor:
+  pullPolicy: IfNotPresent
+  replicas:
+    min: 1
+    max: 3
+  # Folga para cold-start de pods (Grafana, Node.js, etc.) sem devolver 502 na 1a requisicao.
+  readinessTimeout: "90s"
+  responseHeaderTimeout: "120s"
+  # Roteia pelo Service ClusterIP (respeita port mapping Service->Container sem surpresas).
+  directPodRouting: false
+  pdb:
+    enabled: false
+  resources:
+    requests:
+      cpu: 10m
+      memory: 24Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi

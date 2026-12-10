@@ -1,0 +1,244 @@
+# Servicos com scale-to-zero sob demanda via KEDA HTTP Add-on.
+# Cada item cria:
+#   1. HTTPScaledObject no namespace do servico (escala Deployment 0 <-> max)
+#   2. Dois IngressRoutes no Traefik (web + websecure, namespace scheduling, priority 1000)
+#      apontando para keda-add-ons-http-interceptor-proxy:8080.
+#      Se um item for removido/desabilitado, o trafego volta automaticamente ao Ingress original.
+interceptor:
+  namespace: scheduling
+  service: keda-add-ons-http-interceptor-proxy
+  port: 8080
+  routePriority: 1000
+
+httpTargets:
+  # --- Ogdo Tech: 6 ambientes dev (12 Deployments -> 0 quando ociosos) ---
+  - name: aluga-ai-backend-dev
+    enabled: true
+    namespace: aluga-ai-dev
+    deployment: aluga-ai-backend-dev
+    service: aluga-ai-backend-dev
+    port: 3000
+    hosts:
+      - aluga-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: aluga-ai-web-dev
+    enabled: true
+    namespace: aluga-ai-dev
+    deployment: aluga-ai-web-dev
+    service: aluga-ai-web-dev
+    port: 80
+    hosts:
+      - aluga-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: assina-ai-backend-dev
+    enabled: true
+    namespace: assina-ai-dev
+    deployment: assina-ai-backend-dev
+    service: assina-ai-backend-dev
+    port: 3000
+    hosts:
+      - assina-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: assina-ai-web-dev
+    enabled: true
+    namespace: assina-ai-dev
+    deployment: assina-ai-web-dev
+    service: assina-ai-web-dev
+    port: 80
+    hosts:
+      - assina-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: avisa-ai-backend-dev
+    enabled: true
+    namespace: avisa-ai-dev
+    deployment: avisa-ai-backend-dev
+    service: avisa-ai-backend-dev
+    port: 3000
+    hosts:
+      - avisa-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: avisa-ai-web-dev
+    enabled: true
+    namespace: avisa-ai-dev
+    deployment: avisa-ai-web-dev
+    service: avisa-ai-web-dev
+    port: 80
+    hosts:
+      - avisa-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: lembra-ai-backend-dev
+    enabled: true
+    namespace: lembra-ai-dev
+    deployment: lembra-ai-backend-dev
+    service: lembra-ai-backend-dev
+    port: 3000
+    hosts:
+      - lembra-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: lembra-ai-web-dev
+    enabled: true
+    namespace: lembra-ai-dev
+    deployment: lembra-ai-web-dev
+    service: lembra-ai-web-dev
+    port: 80
+    hosts:
+      - lembra-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: poupa-ai-backend-dev
+    enabled: true
+    namespace: poupa-ai-dev
+    deployment: poupa-ai-backend-dev
+    service: poupa-ai-backend-dev
+    port: 3000
+    hosts:
+      - poupa-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: poupa-ai-web-dev
+    enabled: true
+    namespace: poupa-ai-dev
+    deployment: poupa-ai-web-dev
+    service: poupa-ai-web-dev
+    port: 80
+    hosts:
+      - poupa-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: viaja-ai-backend-dev
+    enabled: true
+    namespace: viaja-ai-dev
+    deployment: viaja-ai-backend-dev
+    service: viaja-ai-backend-dev
+    port: 3000
+    hosts:
+      - viaja-ai-api-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: viaja-ai-web-dev
+    enabled: true
+    namespace: viaja-ai-dev
+    deployment: viaja-ai-web-dev
+    service: viaja-ai-web-dev
+    port: 80
+    hosts:
+      - viaja-ai-app-dev.ogdotech.com
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  # --- Homelab: UIs administrativas sob demanda ---
+  - name: grafana
+    enabled: true
+    namespace: monitoring
+    deployment: kube-prometheus-stack-grafana
+    service: kube-prometheus-stack-grafana
+    port: 80
+    hosts:
+      - grafana.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 1800
+
+  - name: headlamp
+    enabled: true
+    namespace: monitoring
+    deployment: headlamp
+    service: headlamp
+    port: 80
+    hosts:
+      - dashboard.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  - name: portainer
+    enabled: true
+    namespace: monitoring
+    deployment: portainer
+    service: portainer
+    port: 9000
+    hosts:
+      - portainer.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
+  # Desabilitados por padrao: avisa-ai-dev chama http://n8n.development.svc.cluster.local
+  # diretamente (fora do Traefik), e n8n chama ollama via DNS interno. Para ativar,
+  # redirecione as chamadas internas para a URL publica (ou para o interceptor) antes.
+  - name: n8n
+    enabled: false
+    namespace: development
+    deployment: n8n
+    service: n8n
+    port: 80
+    hosts:
+      - n8n.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 1800
+
+  - name: ollama
+    enabled: false
+    namespace: development
+    deployment: ollama
+    service: ollama
+    port: 11434
+    hosts:
+      - ollama.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 1800
+    conditionWait: "120s"
+    responseHeader: "300s"
+
+# Producao: nunca zera (minReplicaCount >= 1), mas reduz de 2 -> 1 fora de pico e
+# escala automaticamente por CPU quando houver carga.
+cpuTargets:
+  - name: avisa-ai-backend-prod
+    enabled: true
+    namespace: avisa-ai-prod
+    deployment: avisa-ai-backend-prod
+    minReplicas: 1
+    maxReplicas: 3
+    cooldownPeriod: 300
+    cpuUtilization: "75"
+
+  - name: avisa-ai-web-prod
+    enabled: true
+    namespace: avisa-ai-prod
+    deployment: avisa-ai-web-prod
+    minReplicas: 1
+    maxReplicas: 3
+    cooldownPeriod: 300
+    cpuUtilization: "75"

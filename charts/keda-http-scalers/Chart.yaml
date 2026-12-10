@@ -1,0 +1,5 @@
+apiVersion: v2
+name: keda-http-scalers
+description: KEDA HTTPScaledObjects, Traefik IngressRoutes e ScaledObjects de economia de recursos no homelab
+type: application
+version: 0.1.0

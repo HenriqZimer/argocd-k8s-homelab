@@ -313,6 +313,11 @@ configs:
     resource.customizations.ignoreResourceUpdates.all: |
       jsonPointers:
         - /status
+    # -- Permite que o KEDA/HPA escale Deployments (inclusive para 0) sem o Argo CD
+    # (selfHeal: true) reverter spec.replicas de volta ao valor estatico do chart.
+    resource.customizations.ignoreDifferences.apps_Deployment: |
+      jsonPointers:
+        - /spec/replicas
     # -- Some Application fields are generated and not related to the application updates itself
     ## The Application itself is already watched by the controller lister, but this configuration is applied for apps of apps
     # @default -- See [values.yaml]
