@@ -1,4 +1,4 @@
-# Overlay de recursos (requests/limits de memoria). Base: values/networking/metallb.yaml
+# Overlay de recursos (requests/limits de CPU e memoria). Base: values/networking/metallb.yaml
 # Medido em 2026-10-30 com `kubectl top` + recomendacoes do VPA/Goldilocks: request ~ uso
 # observado, limit com folga (2-4x). Sem limite, um vazamento derruba o no inteiro.
 controller:
@@ -7,11 +7,13 @@ controller:
       cpu: 10m
       memory: 64Mi
     limits:
-      memory: 256Mi
+      cpu: 150m
+      memory: 192Mi
 speaker:
   resources:
     requests:
       cpu: 10m
       memory: 64Mi
     limits:
-      memory: 256Mi
+      cpu: 150m
+      memory: 192Mi

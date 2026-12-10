@@ -412,7 +412,7 @@ manager:
       # type: string
       # @schema
       # manager.resources.requests.cpu -- controller-manager CPU request (Min)
-      cpu: 100m
+      cpu: 25m
       # @schema
       # required: false
       # type: string

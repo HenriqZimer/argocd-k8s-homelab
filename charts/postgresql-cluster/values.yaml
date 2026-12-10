@@ -19,6 +19,7 @@ cluster:
       cpu: 100m
       memory: 256Mi
     limits:
+      cpu: 500m
       memory: 512Mi
   parameters:
     max_connections: "100"

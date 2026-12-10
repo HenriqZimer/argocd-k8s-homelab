@@ -33,6 +33,7 @@ resources:
     cpu: 50m
     memory: 384Mi
   limits:
+    cpu: 300m
     memory: 1Gi
 
 # zapdos (8GB) chegou a 87% de requests e o OOM controller do Talos matava pods; o moltres

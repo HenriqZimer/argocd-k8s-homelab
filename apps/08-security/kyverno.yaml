@@ -16,6 +16,7 @@
 #~       helm:
 #~         valueFiles:
 #~           - $values/values/security/kyverno.yaml
+#~           - $values/values/security/kyverno-resources.yaml
 #~     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
 #~       targetRevision: main
 #~       ref: values

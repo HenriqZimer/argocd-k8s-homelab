@@ -25,21 +25,21 @@ django:
   uwsgi:
     resources:
       requests: {cpu: 100m, memory: 512Mi}
-      limits: {memory: 1Gi}
+      limits: {cpu: 500m, memory: 1Gi}
   nginx:
     resources:
       requests: {cpu: 50m, memory: 64Mi}
-      limits: {memory: 256Mi}
+      limits: {cpu: 200m, memory: 256Mi}
 
 celery:
   worker:
     resources:
       requests: {cpu: 100m, memory: 384Mi}
-      limits: {memory: 1Gi}
+      limits: {cpu: 500m, memory: 1Gi}
   beat:
     resources:
       requests: {cpu: 50m, memory: 128Mi}
-      limits: {memory: 384Mi}
+      limits: {cpu: 200m, memory: 384Mi}
 
 initializer:
   # O nome do Job leva um timestamp (muda a cada render) e ttlSecondsAfterFinished
@@ -52,7 +52,7 @@ initializer:
     argocd.argoproj.io/sync-wave: "-1"
   resources:
     requests: {cpu: 100m, memory: 256Mi}
-    limits: {memory: 768Mi}
+    limits: {cpu: 500m, memory: 768Mi}
 
 # Banco externo: nao sobe o PostgreSQL do chart.
 postgresql:

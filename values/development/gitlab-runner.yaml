@@ -690,11 +690,11 @@ podSecurityContext:
 resources:
   limits:
     memory: 512Mi
-    cpu: 1
+    cpu: 500m
     ephemeral-storage: 2Gi
   requests:
     memory: 128Mi
-    cpu: 100m
+    cpu: 50m
     ephemeral-storage: 256Mi
 
 ## Affinity for pod assignment

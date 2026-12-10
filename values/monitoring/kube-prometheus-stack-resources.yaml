@@ -1,4 +1,4 @@
-# Overlay de recursos (requests/limits de memoria). Base: values/monitoring/kube-prometheus-stack.yaml
+# Overlay de recursos (requests/limits de CPU e memoria). Base: values/monitoring/kube-prometheus-stack.yaml
 # Medido em 2026-10-30 com `kubectl top` + recomendacoes do VPA/Goldilocks: request ~ uso
 # observado, limit com folga (2-4x). Sem limite, um vazamento derruba o no inteiro.
 # zapdos (8GB) chegou a 87% de requests e o OOM controller do Talos matava pods; o moltres
@@ -10,6 +10,7 @@ prometheus:
         cpu: 200m
         memory: 768Mi
       limits:
+        cpu: 1000m
         memory: 2560Mi
     tolerations:
     - key: nvidia.com/gpu
@@ -32,6 +33,7 @@ alertmanager:
         cpu: 10m
         memory: 48Mi
       limits:
+        cpu: 150m
         memory: 256Mi
 prometheusOperator:
   resources:
@@ -39,6 +41,7 @@ prometheusOperator:
       cpu: 10m
       memory: 64Mi
     limits:
+      cpu: 200m
       memory: 256Mi
   prometheusConfigReloader:
     resources:
@@ -46,20 +49,32 @@ prometheusOperator:
         cpu: 10m
         memory: 16Mi
       limits:
+        cpu: 100m
         memory: 64Mi
+  admissionWebhooks:
+    patch:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
 grafana:
   resources:
     requests:
       cpu: 50m
       memory: 384Mi
     limits:
-      memory: 1536Mi
+      cpu: 500m
+      memory: 1024Mi
   sidecar:
     resources:
       requests:
         cpu: 10m
         memory: 96Mi
       limits:
+        cpu: 150m
         memory: 256Mi
 kube-state-metrics:
   resources:
@@ -67,6 +82,7 @@ kube-state-metrics:
       cpu: 10m
       memory: 128Mi
     limits:
+      cpu: 200m
       memory: 384Mi
 prometheus-node-exporter:
   resources:
@@ -74,4 +90,5 @@ prometheus-node-exporter:
       cpu: 10m
       memory: 32Mi
     limits:
+      cpu: 100m
       memory: 128Mi

@@ -1,9 +1,13 @@
-# Overlay de recursos (requests/limits de memoria). Base: values/development/chaos-mesh.yaml
+# Overlay de recursos (requests/limits de CPU e memoria). Base: values/development/chaos-mesh.yaml
 # Medido em 2026-10-30 com `kubectl top` + recomendacoes do VPA/Goldilocks: request ~ uso
 # observado, limit com folga (2-4x). Sem limite, um vazamento derruba o no inteiro.
 controllerManager:
   resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
     limits:
+      cpu: 300m
       memory: 384Mi
 chaosDaemon:
   resources:
@@ -11,4 +15,5 @@ chaosDaemon:
       cpu: 10m
       memory: 64Mi
     limits:
+      cpu: 200m
       memory: 256Mi

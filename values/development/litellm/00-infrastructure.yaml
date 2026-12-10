@@ -26,7 +26,7 @@ migrationJob:
     argocd.argoproj.io/sync-wave: "-1"
   resources:
     requests: { cpu: 100m, memory: 512Mi }
-    limits: { memory: 2Gi }
+    limits: { cpu: 1000m, memory: 2Gi }
 
 ingress:
   enabled: true
@@ -39,8 +39,8 @@ ingress:
   tls: []
 
 resources:
-  requests: { cpu: 200m, memory: 512Mi }
-  limits: { memory: 2Gi }
+  requests: { cpu: 100m, memory: 512Mi }
+  limits: { cpu: 1000m, memory: 2Gi }
 
 tolerations:
   - key: nvidia.com/gpu

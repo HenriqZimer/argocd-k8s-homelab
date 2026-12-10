@@ -88,8 +88,8 @@ romm:
   # -- Resources requests and limits for RomM container.
   resources:
     requests:
-      cpu: 500m
-      memory: 1Gi
+      cpu: 200m
+      memory: 512Mi
     limits:
       cpu: 1000m
       memory: 2Gi
@@ -285,10 +285,15 @@ mariadb:
   externalDatabase:
     host: "postgresql-rw.postgresql.svc.cluster.local"
 
-# -- Nao configurado explicitamente: o chart (desde 1.4.0) passou a exigir
-# Redis/Valkey (tarefas agendadas, watcher, sessao) e nao vinha com nada -
-# com redis.enabled default (true) o proprio chart sobe um Deployment/PVC
-# "romm-redis" interno (sem auth, pois secrets.enabled: false aqui desativa
-# o requirepass) usando a storageClass default do cluster (nfs-slowbro).
+# -- Redis/Valkey interno exigido pelo chart (desde 1.4.0) para tarefas agendadas,
+# watcher e sessao (sem auth, pois secrets.enabled: false desativa o requirepass).
 # Se preferir apontar pra um Redis externo em vez disso, usar
 # redis.enabled: false + redis.externalRedis.host/port.
+redis:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 150m
+      memory: 192Mi

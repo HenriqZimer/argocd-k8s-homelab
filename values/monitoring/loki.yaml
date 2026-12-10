@@ -34,11 +34,11 @@ singleBinary:
     size: 20Gi
   resources:
     requests:
-      cpu: 100m
+      cpu: 50m
       memory: 256Mi
     limits:
-      cpu: 1000m
-      memory: 1024Mi
+      cpu: 500m
+      memory: 768Mi
 
 # Componentes de modo distribuido (SimpleScalable) - desligados no SingleBinary.
 write:

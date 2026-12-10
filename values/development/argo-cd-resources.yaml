@@ -1,4 +1,4 @@
-# Overlay de recursos (requests/limits de memoria). Base: values/development/argo-cd.yaml
+# Overlay de recursos (requests/limits de CPU e memoria). Base: values/development/argo-cd.yaml
 # Medido em 2026-10-30 com `kubectl top` + recomendacoes do VPA/Goldilocks: request ~ uso
 # observado, limit com folga (2-4x). Sem limite, um vazamento derruba o no inteiro.
 # zapdos (8GB) chegou a 87% de requests e o OOM controller do Talos matava pods; o moltres
@@ -9,6 +9,7 @@ controller:
       cpu: 100m
       memory: 768Mi
     limits:
+      cpu: 1000m
       memory: 2Gi
   tolerations:
   - key: nvidia.com/gpu
@@ -30,27 +31,63 @@ server:
       cpu: 20m
       memory: 64Mi
     limits:
+      cpu: 300m
       memory: 384Mi
+repoServer:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  copyutil:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
 dex:
   resources:
     requests:
       cpu: 10m
       memory: 32Mi
     limits:
+      cpu: 150m
       memory: 192Mi
+  initImage:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
 redis:
   resources:
     requests:
       cpu: 10m
       memory: 32Mi
     limits:
+      cpu: 150m
       memory: 192Mi
+redisSecretInit:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
 notifications:
   resources:
     requests:
       cpu: 10m
       memory: 48Mi
     limits:
+      cpu: 150m
       memory: 192Mi
 applicationSet:
   resources:
@@ -58,4 +95,5 @@ applicationSet:
       cpu: 10m
       memory: 48Mi
     limits:
+      cpu: 200m
       memory: 256Mi

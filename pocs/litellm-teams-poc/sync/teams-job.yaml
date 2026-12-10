@@ -27,6 +27,13 @@ spec:
         - name: sync
           image: python:3.12-alpine
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
           env:
             - name: LITELLM_BASE_URL
               value: http://litellm.litellm.svc.cluster.local:4000
