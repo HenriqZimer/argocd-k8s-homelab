@@ -7,6 +7,7 @@ spec:
   instances: {{ .Values.cluster.instances }}
   imageName: {{ .Values.cluster.imageName }}
   imagePullPolicy: {{ .Values.cluster.imagePullPolicy }}
+  enableSuperuserAccess: {{ .Values.cluster.enableSuperuserAccess }}
   affinity:
     enablePodAntiAffinity: {{ .Values.cluster.enablePodAntiAffinity }}
     podAntiAffinityType: {{ .Values.cluster.podAntiAffinityType }}

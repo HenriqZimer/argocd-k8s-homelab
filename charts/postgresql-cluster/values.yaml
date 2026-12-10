@@ -11,6 +11,9 @@ cluster:
   # pg_upgrade planejado; subir de minor e so trocar a tag.
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6-standard-trixie
   imagePullPolicy: IfNotPresent
+  # Necessario para o CronJob de backup rodar pg_dumpall --globals-only + pg_dump
+  # em todos os bancos sem depender do Vault (o CNPG cria o Secret postgresql-superuser).
+  enableSuperuserAccess: true
   storage:
     storageClass: freenas-iscsi-fast
     size: 20Gi
@@ -24,6 +27,21 @@ cluster:
   parameters:
     max_connections: "100"
     shared_buffers: 128MB
+
+backup:
+  enabled: true
+  # 03:00 UTC = 00:00 BRT (diario)
+  schedule: "0 3 * * *"
+  retentionDays: 14
+  storageClass: nfs-slowbro
+  size: 50Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
 
 # Um banco + um usuario por servico. Para cada item:
 #   1. grave a senha no Vault: k8s-homelab/postgresql/<name> com a chave "password"

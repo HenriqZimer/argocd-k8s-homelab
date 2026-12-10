@@ -587,12 +587,12 @@ alertmanager:
     # Envia o JSON cru do webhook do Alertmanager pro ntfy.sh. A mensagem sai
     # como o JSON inteiro (ntfy nao reformata), mas ja notifica no
     # app/navegador - suficiente pra saber que algo precisa de atencao.
-    # O nome do topico funciona como uma senha implicita e fica no Vault em
-    # k8s-homelab/alertmanager-ntfy (chave "url"), sincronizado pelo VSO para
-    # o Secret alertmanager-ntfy montado em /etc/alertmanager/secrets/.
+    # O nome do topico funciona como uma senha implicita: quem souber o nome
+    # recebe as notificacoes. Instale o app ntfy ou acesse ntfy.sh/<topico>
+    # no navegador para se inscrever.
     - name: 'ntfy'
       webhook_configs:
-        - url_file: '/etc/alertmanager/secrets/alertmanager-ntfy/url'
+        - url: 'https://ntfy.sh/homelab-alerts-628704b5f162deda'
           send_resolved: true
     templates:
     - '/etc/alertmanager/config/*.tmpl'
@@ -984,8 +984,7 @@ alertmanager:
     ## Secrets is a list of Secrets in the same namespace as the Alertmanager object, which shall be mounted into the
     ## Alertmanager Pods. The Secrets are mounted into /etc/alertmanager/secrets/.
     ##
-    secrets:
-      - alertmanager-ntfy
+    secrets: []
 
     ## If false then the user will opt out of automounting API credentials.
     ##
@@ -2707,9 +2706,9 @@ prometheus-node-exporter:
     ##
     jobLabel: node-exporter
   releaseLabel: true
-  extraArgs:
-    - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
-    - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
+  # O subchart prometheus-node-exporter v5 ja injeta mount-points-exclude e
+  # fs-types-exclude automaticamente; repetir aqui derruba o pod com erro de flag duplicada.
+  extraArgs: []
   service:
     portName: http-metrics
     ipDualStack:

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "America/Sao_Paulo",
+  "schedule": [
+    "before 8am on monday"
+  ],
+  "prConcurrentLimit": 5,
+  "argocd": {
+    "managerFilePatterns": [
+      "/apps/.+\\.yaml$/"
+    ]
+  },
+  "ignorePaths": [
+    "values/secrets/hashicorp-vault.yaml"
+  ],
+  "packageRules": [
+    {
+      "description": "Group non-major Helm chart updates to reduce PR noise",
+      "matchManagers": [
+        "argocd"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "helm-charts-non-major"
+    },
+    {
+      "description": "Keep major Helm chart upgrades in separate PRs for manual review",
+      "matchManagers": [
+        "argocd"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "major-upgrade"
+      ]
+    }
+  ]
+}

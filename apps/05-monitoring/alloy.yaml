@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: promtail
+  name: alloy
   namespace: development
   annotations:
     argocd.argoproj.io/sync-wave: "6"
@@ -9,11 +9,11 @@ spec:
   project: homelab
   sources:
     - repoURL: https://grafana.github.io/helm-charts
-      chart: promtail
-      targetRevision: "6.17.1"
+      chart: alloy
+      targetRevision: "1.16.1"
       helm:
         valueFiles:
-          - $values/values/monitoring/promtail.yaml
+          - $values/values/monitoring/alloy.yaml
     - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
       targetRevision: main
       ref: values

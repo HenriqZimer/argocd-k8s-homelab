@@ -65,7 +65,7 @@ ordem equivalente e a annotation `argocd.argoproj.io/sync-wave` em cada
 | 3 | `vault-secrets-operator` (precisa do Vault rodando) + `VaultAuthGlobal` |
 | 4 | `vault-auth` (CRs `VaultAuth` por namespace, precisa do CRD do operator) |
 | 5 | Tudo que so precisa do Vault Secrets Operator: `metallb`, `cert-manager`, `proxmox-cloud-controller-manager`, `karpenter-provider-proxmox`, `kube-prometheus-stack`, `portainer`, `argo-cd`, `gitlab-runner`, `n8n`, `vaultwarden`, `romm`, `loki`, `falco`, `kyverno`, `trivy-operator`, `vpa` |
-| 6 | `traefik` (precisa do `metallb` e do `cert-manager`), `promtail` (precisa do `loki`), `goldilocks` (precisa do `vpa`) |
+| 6 | `traefik` (precisa do `metallb` e do `cert-manager`), `alloy` (precisa do `loki`), `goldilocks` (precisa do `vpa`) |
 
 Dentro de uma mesma `Application`, quando o secret precisa existir **antes**
 do workload subir (ex.: `proxmox-ccm`, `karpenter`, `romm`), o
