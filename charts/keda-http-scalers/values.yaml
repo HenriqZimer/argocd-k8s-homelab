@@ -193,9 +193,9 @@ httpTargets:
     maxReplicas: 1
     scaledownPeriod: 900
 
-  # Desabilitados por padrao: avisa-ai-dev chama http://n8n.development.svc.cluster.local
-  # diretamente (fora do Traefik), e n8n chama ollama via DNS interno. Para ativar,
-  # redirecione as chamadas internas para a URL publica (ou para o interceptor) antes.
+  # Desabilitado por padrao: avisa-ai-dev chama http://n8n.development.svc.cluster.local
+  # diretamente (fora do Traefik). Para ativar, redirecione os webhooks internos para
+  # https://n8n.henriqzimer.com.br antes.
   - name: n8n
     enabled: false
     namespace: development
@@ -208,8 +208,11 @@ httpTargets:
     maxReplicas: 1
     scaledownPeriod: 1800
 
+  # Ollama sob demanda via https://ollama.henriqzimer.com.br (libera ~7,5Gi RAM + VRAM
+  # quando ocioso). Clientes internos (n8n, litellm) devem usar a URL publica HTTPS para
+  # passar pelo Traefik + Interceptor e acordar o pod automaticamente.
   - name: ollama
-    enabled: false
+    enabled: true
     namespace: development
     deployment: ollama
     service: ollama

@@ -689,12 +689,12 @@ podSecurityContext:
 # o limite de 8Gi sozinho causava 234% de overcommit de memoria no zapdos.
 resources:
   limits:
-    memory: 512Mi
-    cpu: 500m
+    memory: 192Mi
+    cpu: 250m
     ephemeral-storage: 2Gi
   requests:
-    memory: 128Mi
-    cpu: 50m
+    memory: 32Mi
+    cpu: 10m
     ephemeral-storage: 256Mi
 
 ## Affinity for pod assignment

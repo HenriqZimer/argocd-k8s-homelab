@@ -35,10 +35,26 @@ singleBinary:
   resources:
     requests:
       cpu: 50m
-      memory: 256Mi
+      memory: 192Mi
     limits:
       cpu: 500m
       memory: 768Mi
+  # Balanceamento: moltres (16c/32Gi) tem folga; prefere rodar la sem exigir (cai em
+  # articuno/zapdos se moltres estiver indisponivel).
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - moltres
 
 # Componentes de modo distribuido (SimpleScalable) - desligados no SingleBinary.
 write:

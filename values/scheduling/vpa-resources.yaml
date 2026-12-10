@@ -4,8 +4,8 @@
 recommender:
   resources:
     requests:
-      cpu: 25m
-      memory: 96Mi
+      cpu: 10m
+      memory: 48Mi
     limits:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 200m
+      memory: 256Mi

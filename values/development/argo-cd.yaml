@@ -984,20 +984,9 @@ controller:
 
   # -- [Node selector]
   # @default -- `{}` (defaults to global.nodeSelector)
-  # Movido de volta pro zapdos (2026-08-23): o pin original no moltres
-  # (2026-08-20) foi pra fugir de um OOM - na epoca zapdos so tinha ~3.5Gi
-  # alocavel, insuficiente pra reconciliar as ~45 Applications deste
-  # homelab de uma vez (confirmado via dmesg: runtime.OOMController matando
-  # o controller repetidamente). zapdos ja foi bumpado pra 8Gi desde entao,
-  # resolvendo aquele problema original - mas o moltres (GPU, roda varios
-  # emuladores com Sunshine/streaming ativo) tem CPU cronicamente
-  # sobrecarregado (load average ~25 num node de 8 cores), e o controller
-  # competindo por CPU la estava causando restart loop nos pods de
-  # emulador (probes de boot lento sendo mortas no meio). zapdos com 8Gi
-  # nao tem esse tipo de carga de CPU, e' um lugar mais estavel pro
-  # controller agora.
-  nodeSelector:
-    kubernetes.io/hostname: zapdos
+  # Removido pin antigo em zapdos: a afinidade preferencial para moltres (16c/32Gi)
+  # + toleration de GPU ja esta em values/development/argo-cd-resources.yaml.
+  nodeSelector: {}
 
   # -- [Tolerations] for use with node taints
   # @default -- `[]` (defaults to global.tolerations)
@@ -3068,8 +3057,8 @@ repoServer:
   # em producao, 2026-08-24).
   resources:
     requests:
-      cpu: 50m
-      memory: 128Mi
+      cpu: 25m
+      memory: 64Mi
     limits:
       cpu: 500m
       memory: 512Mi

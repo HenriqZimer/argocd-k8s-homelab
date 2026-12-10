@@ -325,8 +325,21 @@ main:
     # targetMemoryUtilizationPercentage: 80
 
   nodeSelector: {}
-  tolerations: []
-  affinity: {}
+  # Balanceamento: libera RAM/CPU do articuno aproveitando a folga do moltres (16c/32Gi).
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - moltres
 
   # Pod termination grace period in seconds
   terminationGracePeriodSeconds: 30

@@ -34,6 +34,22 @@ driver:
 # digest 944d0e65... esta ACIMA de v1.9.5 (ultima release publicada); trocar
 # para a tag v1.9.5 seria downgrade. Atualizar so de proposito, mudando o digest.
 controller:
+  # Balanceamento: separa democratic-csi-fast do democratic-csi no zapdos,
+  # preferindo o moltres (16c/32Gi).
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - moltres
   driver:
     image:
       tag: "latest@sha256:944d0e65077efbd9c1fdf23997eec8fac4b4bfb7c3de400f63e33a0a849c5ced"
