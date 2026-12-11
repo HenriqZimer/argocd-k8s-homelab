@@ -55,7 +55,7 @@ controller:
       tag: "latest@sha256:944d0e65077efbd9c1fdf23997eec8fac4b4bfb7c3de400f63e33a0a849c5ced"
     resources:
       requests: {cpu: 20m, memory: 64Mi}
-      limits: {cpu: 250m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 256Mi}
   externalAttacher:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
@@ -87,7 +87,7 @@ node:
   driverRegistrar:
     resources:
       requests: {cpu: 10m, memory: 16Mi}
-      limits: {cpu: 100m, memory: 64Mi}
+      limits: {cpu: 250m, memory: 64Mi}
   # moltres (GPU) tem taint nvidia.com/gpu; sem tolerar, o node plugin nao sobe
   # la e nenhum pod com PVC iSCSI consegue montar volume nesse no.
   tolerations:
@@ -99,7 +99,7 @@ node:
       tag: "latest@sha256:944d0e65077efbd9c1fdf23997eec8fac4b4bfb7c3de400f63e33a0a849c5ced"
     resources:
       requests: {cpu: 20m, memory: 64Mi}
-      limits: {cpu: 250m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 256Mi}
     extraEnv:
       - name: ISCSIADM_HOST_STRATEGY
         value: nsenter

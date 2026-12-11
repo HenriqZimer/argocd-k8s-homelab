@@ -690,7 +690,7 @@ podSecurityContext:
 resources:
   limits:
     memory: 192Mi
-    cpu: 250m
+    cpu: 500m
     ephemeral-storage: 2Gi
   requests:
     memory: 32Mi
