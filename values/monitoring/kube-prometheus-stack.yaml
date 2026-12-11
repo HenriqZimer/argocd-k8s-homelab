@@ -4590,11 +4590,11 @@ prometheus:
       ##
       volumeClaimTemplate:
         spec:
-          storageClassName: nfs-slowbro
+          storageClassName: freenas-iscsi-fast
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
-              storage: 50Gi
+              storage: 30Gi
 
     ## Using tmpfs volume
     ##
