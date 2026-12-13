@@ -1,0 +1,6 @@
+apiVersion: v2
+name: media-storage
+description: Static NFS PersistentVolume and PersistentVolumeClaim for /mnt/slowbro/multimedia on TrueNAS
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

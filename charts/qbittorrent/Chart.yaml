@@ -1,0 +1,6 @@
+apiVersion: v2
+name: qbittorrent
+description: qBittorrent BitTorrent client with TrueNAS NFS multimedia storage
+type: application
+version: 0.1.0
+appVersion: "5.3.1"

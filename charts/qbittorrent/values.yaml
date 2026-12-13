@@ -1,0 +1,29 @@
+image:
+  repository: lscr.io/linuxserver/qbittorrent
+  tag: "5.3.1"
+  pullPolicy: IfNotPresent
+
+puid: "1000"
+pgid: "1000"
+timezone: America/Sao_Paulo
+webuiPort: 8080
+torrentingPort: 6881
+
+configStorage:
+  storageClassName: freenas-iscsi-fast
+  size: 2Gi
+
+mediaClaimName: multimedia-truenas
+
+ingress:
+  enabled: true
+  className: traefik
+  host: qbittorrent.henriqzimer.com.br
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 2Gi

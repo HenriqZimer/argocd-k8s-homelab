@@ -1,0 +1,36 @@
+# PV/PVC estaticos apontando direto para o export NFS existente no TrueNAS.
+# reclaimPolicy: Retain garante que o Kubernetes nunca apague a pasta real de midia no TrueNAS.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: multimedia-truenas
+  labels:
+    app.kubernetes.io/name: media-storage
+    app.kubernetes.io/component: storage
+spec:
+  capacity:
+    storage: {{ .Values.storage }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  nfs:
+    server: {{ .Values.nfsServer }}
+    path: {{ .Values.nfsPath }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: multimedia-truenas
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: media-storage
+    app.kubernetes.io/component: storage
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: {{ .Values.storage }}
+  storageClassName: ""
+  volumeName: multimedia-truenas

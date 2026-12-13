@@ -8,3 +8,17 @@
 affinity: {}
 nodeSelector:
   nvidia.com/gpu.present: "true"
+
+# Time-slicing na RTX 3050 do moltres: expoe 4 slots logicos de nvidia.com/gpu
+# para que Jellyfin (NVENC) e Ollama (quando acordado pelo KEDA) compartilhem a
+# mesma GPU sem conflito de agendamento.
+config:
+  default: default
+  map:
+    default: |-
+      version: v1
+      sharing:
+        timeSlicing:
+          resources:
+            - name: nvidia.com/gpu
+              replicas: 4
