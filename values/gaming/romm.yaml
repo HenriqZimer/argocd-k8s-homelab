@@ -81,7 +81,9 @@ romm:
     # Atualizado para 5.4.0 em 2026-10-19 (chart 1.6.0). O primeiro boot roda
     # migrations longas (15-20 min em biblioteca grande) - nao reiniciar o pod
     # enquanto isso.
-    tag: "5.4.0"
+    # Atualizado para 5.5.2 em 2026-12-14 (chart 1.7.0, que adiciona
+    # startupProbe padrao de ~30 min para migrations e compatibilidade s6-overlay).
+    tag: "5.5.2"
     # -- Image pull policy (Always, IfNotPresent, or Never).
     pullPolicy: IfNotPresent
 
