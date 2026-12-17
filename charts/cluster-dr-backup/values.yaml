@@ -1,0 +1,28 @@
+namespace: storage
+
+image:
+  repository: docker.io/alpine/k8s
+  tag: "1.36.8"
+  pullPolicy: IfNotPresent
+
+schedule: "30 3 * * *"
+retentionDays: 14
+
+persistence:
+  storageClass: nfs-slowbro
+  size: 10Gi
+  accessMode: ReadWriteMany
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+s3Sync:
+  enabled: false
+  uri: ""
+  endpointUrl: ""
+  existingSecret: ""

@@ -1,0 +1,20 @@
+{{- range .Values.namespaces }}
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-container-limits
+  namespace: {{ .name }}
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: {{ $.Values.defaultLimitRange.defaultRequest.cpu | quote }}
+        memory: {{ $.Values.defaultLimitRange.defaultRequest.memory | quote }}
+      default:
+        cpu: {{ $.Values.defaultLimitRange.default.cpu | quote }}
+        memory: {{ $.Values.defaultLimitRange.default.memory | quote }}
+      max:
+        cpu: {{ (.maxLimitCpu | default $.Values.defaultLimitRange.max.cpu) | quote }}
+        memory: {{ (.maxLimitMemory | default $.Values.defaultLimitRange.max.memory) | quote }}
+---
+{{- end }}

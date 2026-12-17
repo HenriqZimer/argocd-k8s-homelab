@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cluster-dr-backup
+description: Automated non-secret Kubernetes manifest backup to TrueNAS NFS (with optional S3 sync)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

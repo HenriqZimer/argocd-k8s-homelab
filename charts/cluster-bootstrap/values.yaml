@@ -16,3 +16,6 @@ namespaces:
   - name: chaos-mesh
     # chaos-daemon roda privilegiado em cada nó (injeta falhas nos containers alvo).
     podSecurityPrivileged: true
+  - name: aluga-ai-prod
+  - name: assina-ai-prod
+  - name: lembra-ai-prod

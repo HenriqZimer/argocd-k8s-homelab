@@ -1,0 +1,15 @@
+{{- range .Values.namespaces }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: namespace-quota
+  namespace: {{ .name }}
+spec:
+  hard:
+    requests.cpu: {{ .requestsCpu | quote }}
+    limits.cpu: {{ .limitsCpu | quote }}
+    requests.memory: {{ .requestsMemory | quote }}
+    limits.memory: {{ .limitsMemory | quote }}
+    pods: {{ .pods | quote }}
+---
+{{- end }}

@@ -59,31 +59,31 @@ controller:
   externalAttacher:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
-      limits: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 300m, memory: 128Mi}
   externalProvisioner:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
-      limits: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 300m, memory: 128Mi}
   externalResizer:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
-      limits: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 300m, memory: 128Mi}
   externalSnapshotter:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
-      limits: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 300m, memory: 128Mi}
 
 csiProxy:
   resources:
     requests: {cpu: 10m, memory: 16Mi}
-    limits: {cpu: 100m, memory: 64Mi}
+    limits: {cpu: 300m, memory: 64Mi}
 
 node:
   hostPID: true
   cleanup:
     resources:
       requests: {cpu: 5m, memory: 8Mi}
-      limits: {cpu: 50m, memory: 32Mi}
+      limits: {cpu: 150m, memory: 32Mi}
   driverRegistrar:
     resources:
       requests: {cpu: 10m, memory: 16Mi}

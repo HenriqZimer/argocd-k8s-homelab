@@ -584,6 +584,9 @@ alertmanager:
           - alertname = "Watchdog"
       - receiver: 'null'
         matchers:
+          - alertname = "InfoInhibitor"
+      - receiver: 'null'
+        matchers:
           - alertname =~ ".*ApiDown"
           - environment =~ "dev|development"
       - receiver: 'null'

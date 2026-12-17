@@ -1,0 +1,101 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: k8s-manifests-backup
+  namespace: {{ .Values.namespace }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          serviceAccountName: cluster-dr-backup
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              env:
+                - name: RETENTION_DAYS
+                  value: {{ .Values.retentionDays | quote }}
+                - name: S3_SYNC_ENABLED
+                  value: {{ .Values.s3Sync.enabled | quote }}
+                - name: S3_URI
+                  value: {{ .Values.s3Sync.uri | quote }}
+                - name: S3_ENDPOINT_URL
+                  value: {{ .Values.s3Sync.endpointUrl | quote }}
+              {{- if and .Values.s3Sync.enabled .Values.s3Sync.existingSecret }}
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.s3Sync.existingSecret }}
+              {{- end }}
+              command:
+                - /bin/bash
+                - -euo
+                - pipefail
+                - -c
+              args:
+                - |
+                  TS="$(date -u +%Y-%m-%d_%H%M%S)"
+                  WORK_DIR="/tmp/manifests-${TS}"
+                  OUT_DIR="/backups/manifests"
+                  mkdir -p "${WORK_DIR}" "${OUT_DIR}"
+
+                  echo "Exporting cluster-scoped non-secret manifests..."
+                  for res in namespaces storageclasses persistentvolumes customresourcedefinitions clusterissuers validatingpolicies; do
+                    kubectl get "${res}" -o yaml > "${WORK_DIR}/cluster_${res}.yaml" || true
+                  done
+
+                  echo "Exporting namespaced non-secret manifests..."
+                  for res in configmaps persistentvolumeclaims services resourcequotas limitranges deployments statefulsets daemonsets cronjobs ingresses networkpolicies poddisruptionbudgets certificates applications appprojects prometheusrules clusters.postgresql.cnpg.io vaultauths vaultstaticsecrets; do
+                    kubectl get "${res}" --all-namespaces -o yaml > "${WORK_DIR}/ns_${res}.yaml" || true
+                  done
+
+                  ARCHIVE="${OUT_DIR}/${TS}.tar.gz"
+                  tar -C "${WORK_DIR}" -czf "${ARCHIVE}" .
+                  (cd "${OUT_DIR}" && sha256sum "${TS}.tar.gz" > "${TS}.tar.gz.sha256")
+                  rm -rf "${WORK_DIR}"
+
+                  find "${OUT_DIR}" -maxdepth 1 -type f -name '*.tar.gz*' -mtime "+${RETENTION_DAYS}" -delete
+
+                  if [ "${S3_SYNC_ENABLED}" = "true" ] && [ -n "${S3_URI}" ]; then
+                    ENDPOINT_FLAG=""
+                    if [ -n "${S3_ENDPOINT_URL}" ]; then
+                      ENDPOINT_FLAG="--endpoint-url ${S3_ENDPOINT_URL}"
+                    fi
+                    aws ${ENDPOINT_FLAG} s3 cp "${ARCHIVE}" "${S3_URI}/${TS}.tar.gz"
+                    aws ${ENDPOINT_FLAG} s3 cp "${ARCHIVE}.sha256" "${S3_URI}/${TS}.tar.gz.sha256"
+                  fi
+
+                  ls -lh "${ARCHIVE}" "${ARCHIVE}.sha256"
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: cluster-dr-backups
+            - name: tmp
+              emptyDir: {}

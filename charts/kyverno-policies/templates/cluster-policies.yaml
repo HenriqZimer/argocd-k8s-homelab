@@ -43,7 +43,7 @@ metadata:
 spec:
   failurePolicy: Ignore
   validationActions:
-    - Audit
+    - Deny
   matchConstraints:
     namespaceSelector:
       matchExpressions:
@@ -54,6 +54,7 @@ spec:
             - storage
             - monitoring
             - scheduling
+            - development
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]
@@ -94,3 +95,78 @@ spec:
         (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !c.image.endsWith(':latest'))) &&
         (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c, !c.image.endsWith(':latest')))
       message: "Container images must not use the ':latest' tag."
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-requests-limits-enforce
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  failurePolicy: Ignore
+  validationActions:
+    - Deny
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - avisa-ai-prod
+            - avisa-ai-dev
+            - aluga-ai-dev
+            - assina-ai-dev
+            - lembra-ai-dev
+            - poupa-ai-dev
+            - viaja-ai-dev
+            - gaming
+            - media
+            - postgresql
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          has(c.resources) &&
+          has(c.resources.requests) && ('cpu' in c.resources.requests) && ('memory' in c.resources.requests) &&
+          has(c.resources.limits) && ('memory' in c.resources.limits)
+        )
+      message: "Containers must define resources.requests.cpu, resources.requests.memory, and resources.limits.memory."
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-latest-tag-prod
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  failurePolicy: Ignore
+  validationActions:
+    - Deny
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - avisa-ai-prod
+            - aluga-ai-prod
+            - assina-ai-prod
+            - lembra-ai-prod
+            - gaming
+            - media
+            - postgresql
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c, !c.image.endsWith(':latest')) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !c.image.endsWith(':latest'))) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c, !c.image.endsWith(':latest')))
+      message: "Container images in production and critical namespaces must not use the ':latest' tag."

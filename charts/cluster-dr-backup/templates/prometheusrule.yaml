@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster-dr-backup-alerts
+  namespace: {{ .Values.namespace }}
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: cluster.dr.backup
+      rules:
+        - alert: ClusterDRBackupFailed
+          expr: |
+            kube_job_status_failed{namespace="{{ .Values.namespace }}",job_name=~"k8s-manifests-backup-.*"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backup de manifestos DR falhou no namespace {{ .Values.namespace }}"
+            description: "O job {{ `{{ $labels.job_name }}` }} de backup de manifestos não concluiu com sucesso."
+        - alert: ClusterDRBackupStale
+          expr: |
+            (time() - kube_cronjob_status_last_successful_time{namespace="{{ .Values.namespace }}",cronjob="k8s-manifests-backup"}) > 129600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backup de manifestos DR atrasado há mais de 36h"
+            description: "O CronJob k8s-manifests-backup em {{ .Values.namespace }} não tem execução bem-sucedida nas últimas 36 horas."

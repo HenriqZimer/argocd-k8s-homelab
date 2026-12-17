@@ -1,0 +1,68 @@
+defaultLimitRange:
+  defaultRequest:
+    cpu: 50m
+    memory: 64Mi
+  default:
+    cpu: 500m
+    memory: 512Mi
+  max:
+    cpu: "4"
+    memory: 6Gi
+
+namespaces:
+  - name: avisa-ai-prod
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "20"
+  - name: aluga-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: assina-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: avisa-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: lembra-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: poupa-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: viaja-ai-dev
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 4Gi
+    pods: "15"
+  - name: gaming
+    requestsCpu: "2"
+    limitsCpu: "4"
+    requestsMemory: 2Gi
+    limitsMemory: 6Gi
+    pods: "15"
+  - name: media
+    requestsCpu: "2"
+    limitsCpu: "6"
+    requestsMemory: 3Gi
+    limitsMemory: 8Gi
+    pods: "15"
+    maxLimitCpu: "6"
+    maxLimitMemory: 6Gi
