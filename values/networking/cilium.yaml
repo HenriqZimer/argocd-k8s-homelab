@@ -1,0 +1,104 @@
+# Cilium eBPF CNI para Talos Linux v1.13+ com KubePrism (127.0.0.1:7445)
+# e kube-proxy replacement. MetalLB continua responsável pelos IPs LoadBalancer.
+ipam:
+  mode: kubernetes
+
+kubeProxyReplacement: true
+k8sServiceHost: 127.0.0.1
+k8sServicePort: 7445
+
+bpf:
+  masquerade: true
+
+rollOutCiliumPods: true
+
+# Talos monta cgroupv2 em /sys/fs/cgroup e não permite autoMount via container.
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+# Talos não usa SYS_MODULE; capabilities exatas recomendadas pela Sidero/Talos.
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cleanCiliumState:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_RESOURCE
+
+# Traefik é o Ingress Controller do cluster; desativar o DaemonSet standalone do Envoy
+# economiza ~600-900 MiB de RAM nos 6 nodes (especialmente nos control planes de 4 GB).
+envoy:
+  enabled: false
+l7Proxy: false
+
+# MetalLB permanece como controlador L2 LoadBalancer (192.168.1.150).
+l2announcements:
+  enabled: false
+bgpControlPlane:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+operator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  ui:
+    enabled: true
+    backend:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+    frontend:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+    ingress:
+      enabled: true
+      className: traefik
+      hosts:
+        - hubble.henriqzimer.com.br
