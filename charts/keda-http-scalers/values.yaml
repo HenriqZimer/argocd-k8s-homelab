@@ -225,6 +225,52 @@ httpTargets:
     conditionWait: "120s"
     responseHeader: "300s"
 
+  # Jellyfin sob demanda (libera ~775Mi RAM + GPU no moltres quando ocioso).
+  # responseHeader alto para suportar streams longos sem corte no interceptor.
+  - name: jellyfin
+    enabled: true
+    namespace: media
+    deployment: jellyfin
+    service: jellyfin
+    port: 8096
+    hosts:
+      - jellyfin.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 3600
+    conditionWait: "90s"
+    responseHeader: "300s"
+
+  # RomM sob demanda (libera ~550Mi RAM). Preserva /streaming no ingress/webstation.
+  - name: romm
+    enabled: true
+    namespace: gaming
+    deployment: romm
+    service: romm
+    port: 8080
+    hosts:
+      - romm.henriqzimer.com.br
+    excludePathPrefixes:
+      - /streaming
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 1800
+    conditionWait: "90s"
+    responseHeader: "120s"
+
+  # Hubble UI administrativa sob demanda (zero risco de efeito colateral).
+  - name: hubble-ui
+    enabled: true
+    namespace: kube-system
+    deployment: hubble-ui
+    service: hubble-ui
+    port: 80
+    hosts:
+      - hubble.henriqzimer.com.br
+    minReplicas: 0
+    maxReplicas: 1
+    scaledownPeriod: 900
+
 # Producao: nunca zera (minReplicaCount >= 1), mas reduz de 2 -> 1 fora de pico e
 # escala automaticamente por CPU quando houver carga.
 cpuTargets:

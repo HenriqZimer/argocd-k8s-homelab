@@ -1,6 +1,7 @@
 {{- $interceptor := .Values.interceptor -}}
 {{- range .Values.httpTargets }}
 {{- if .enabled }}
+{{- $target := . -}}
 apiVersion: http.keda.sh/v1alpha1
 kind: HTTPScaledObject
 metadata:
@@ -42,7 +43,7 @@ spec:
     - web
   routes:
     {{- range .hosts }}
-    - match: Host(`{{ . }}`)
+    - match: Host(`{{ . }}`){{- range $target.excludePathPrefixes }} && !PathPrefix(`{{ . }}`){{- end }}
       kind: Rule
       priority: {{ $interceptor.routePriority }}
       services:
@@ -62,7 +63,7 @@ spec:
     - websecure
   routes:
     {{- range .hosts }}
-    - match: Host(`{{ . }}`)
+    - match: Host(`{{ . }}`){{- range $target.excludePathPrefixes }} && !PathPrefix(`{{ . }}`){{- end }}
       kind: Rule
       priority: {{ $interceptor.routePriority }}
       services:
