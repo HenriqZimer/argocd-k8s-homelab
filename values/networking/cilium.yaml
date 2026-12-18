@@ -50,13 +50,15 @@ l2announcements:
 bgpControlPlane:
   enabled: false
 
+# Folga de RAM/CPU para evitar OOMKill (exitCode 137) e throttling na compilacao eBPF
+# durante rajadas de criacao/remocao de pods (ex.: zapdos com 46 endpoints).
 resources:
   requests:
     cpu: 100m
-    memory: 128Mi
+    memory: 256Mi
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: "2"
+    memory: 1Gi
 
 operator:
   replicas: 1
