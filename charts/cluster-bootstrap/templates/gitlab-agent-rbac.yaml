@@ -1,0 +1,69 @@
+{{- if and .Values.gitlabAgent .Values.gitlabAgent.enabled }}
+{{- $groupId := .Values.gitlabAgent.groupId }}
+---
+# Leitura de recursos cluster-scoped (nodes/namespaces) para o Dashboard Kubernetes na UI do GitLab.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gitlab-agent-ogdo-cluster-view
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+---
+# Dashboard UI (user_access): somente leitura (ClusterRole/view nao inclui Secrets).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gitlab-agent-ogdo-user-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:developer" $groupId | quote }}
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:maintainer" $groupId | quote }}
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:owner" $groupId | quote }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gitlab-agent-ogdo-user-cluster-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gitlab-agent-ogdo-cluster-view
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:developer" $groupId | quote }}
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:maintainer" $groupId | quote }}
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group_role:%s:owner" $groupId | quote }}
+{{- range .Values.gitlabAgent.ciNamespaces }}
+---
+# CI/CD Tunnel (ci_access): edit restrito aos namespaces do grupo ogdo-tech.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-ogdo-ci-edit
+  namespace: {{ . }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: {{ printf "gitlab:group:%s" $groupId | quote }}
+{{- end }}
+{{- end }}

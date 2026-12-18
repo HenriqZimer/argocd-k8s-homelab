@@ -19,3 +19,18 @@ namespaces:
   - name: aluga-ai-prod
   - name: assina-ai-prod
   - name: lembra-ai-prod
+
+gitlabAgent:
+  enabled: true
+  groupId: "148291133" # Grupo raiz ogdo-tech no GitLab
+  ciNamespaces:
+    - aluga-ai-dev
+    - aluga-ai-prod
+    - assina-ai-dev
+    - assina-ai-prod
+    - avisa-ai-dev
+    - avisa-ai-prod
+    - lembra-ai-dev
+    - lembra-ai-prod
+    - poupa-ai-dev
+    - viaja-ai-dev
