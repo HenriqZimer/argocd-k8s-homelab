@@ -268,10 +268,11 @@ customResources:
       enabled: true
       spec:
         limits:
-          # Alinhado a folga real observada no host arceus (~40.7Gi RAM livre e 29 vCPUs
-          # livres com overcommit 2x), deixando margem de seguranca para o hypervisor.
+          # Alinhado a folga real observada no host arceus (~34.7Gi RAM livre apos subir
+          # os 3 control-planes para 6GB, e 29+ vCPUs livres com overcommit 2x), deixando
+          # margem de seguranca para o hypervisor.
           cpu: "24"
-          memory: 40Gi
+          memory: 32Gi
         template:
           spec:
             terminationGracePeriod: 1m
