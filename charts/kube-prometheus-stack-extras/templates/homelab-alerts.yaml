@@ -71,3 +71,21 @@ spec:
           annotations:
             summary: "Pod container stuck in {{ "{{" }} $labels.reason {{ "}}" }}"
             description: "Container {{ "{{" }} $labels.container {{ "}}" }} in {{ "{{" }} $labels.namespace {{ "}}" }}/{{ "{{" }} $labels.pod {{ "}}" }} has been waiting ({{ "{{" }} $labels.reason {{ "}}" }}) for >10m."
+
+        - alert: GitLabAgentDown
+          expr: absent(up{namespace="gitlab-agent-ogdo"} == 1) or sum(up{namespace="gitlab-agent-ogdo"}) < 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "GitLab Agent (ogdo) has no healthy targets"
+            description: "No healthy gitlab-agent-ogdo targets have been scraped by Prometheus for more than 5 minutes."
+
+        - alert: KarpenterCloudProviderErrors
+          expr: increase(karpenter_cloudprovider_errors_total[15m]) > 5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Karpenter Proxmox cloudprovider errors spiking"
+            description: "Karpenter reported more than 5 Proxmox cloudprovider errors in the last 15 minutes."

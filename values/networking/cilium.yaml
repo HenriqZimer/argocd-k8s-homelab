@@ -62,13 +62,17 @@ resources:
 
 operator:
   replicas: 1
+  extraArgs:
+    - --leader-election-lease-duration=60s
+    - --leader-election-renew-deadline=40s
+    - --leader-election-retry-period=10s
   resources:
     requests:
       cpu: 25m
       memory: 64Mi
     limits:
-      cpu: 250m
-      memory: 256Mi
+      cpu: 500m
+      memory: 512Mi
 
 hubble:
   enabled: true

@@ -604,6 +604,12 @@ alertmanager:
       webhook_configs:
         - url: 'https://ntfy.sh/homelab-alerts-628704b5f162deda'
           send_resolved: true
+        - url: 'https://gitlab.com/ogdo-tech/gitops/alerts/notify/homelab-alertmanager/6bff9ad39ffd2711.json'
+          send_resolved: true
+          http_config:
+            authorization:
+              type: Bearer
+              credentials_file: /etc/alertmanager/secrets/gitlab-alerts-token/token
     templates:
     - '/etc/alertmanager/config/*.tmpl'
 
@@ -994,7 +1000,8 @@ alertmanager:
     ## Secrets is a list of Secrets in the same namespace as the Alertmanager object, which shall be mounted into the
     ## Alertmanager Pods. The Secrets are mounted into /etc/alertmanager/secrets/.
     ##
-    secrets: []
+    secrets:
+      - gitlab-alerts-token
 
     ## If false then the user will opt out of automounting API credentials.
     ##

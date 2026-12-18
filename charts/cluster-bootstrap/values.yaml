@@ -20,6 +20,7 @@ namespaces:
   - name: assina-ai-prod
   - name: lembra-ai-prod
   - name: gitlab-agent-ogdo
+  - name: ogdo-review
 
 gitlabAgent:
   enabled: true
@@ -35,3 +36,4 @@ gitlabAgent:
     - lembra-ai-prod
     - poupa-ai-dev
     - viaja-ai-dev
+    - ogdo-review

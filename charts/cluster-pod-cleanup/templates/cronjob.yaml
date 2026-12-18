@@ -1,0 +1,157 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cluster-pod-cleanup
+  namespace: {{ .Values.namespace }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          serviceAccountName: cluster-pod-cleanup
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              env:
+                - name: KEEP_JOB_HOURS
+                  value: {{ .Values.keepJobHours | quote }}
+              command:
+                - /bin/bash
+                - -euo
+                - pipefail
+                - -c
+              args:
+                - |
+                  NOW_EPOCH="$(date -u +%s)"
+                  KEEP_JOB_SECONDS="$((KEEP_JOB_HOURS * 3600))"
+
+                  JQ_FILTER='
+                    def terminal_reasons: [
+                      "Evicted",
+                      "Shutdown",
+                      "NodeLost",
+                      "UnexpectedAdmissionError",
+                      "ContainerStatusUnknown",
+                      "OutOfcpu",
+                      "OutOfmemory"
+                    ];
+                    def finished_epoch:
+                      (
+                        [
+                          (.status.containerStatuses[]?.state.terminated.finishedAt // empty),
+                          (.status.initContainerStatuses[]?.state.terminated.finishedAt // empty)
+                        ]
+                        | sort
+                        | last
+                      ) // .status.startTime // .metadata.creationTimestamp;
+                    def human_age($secs):
+                      if $secs < 0 then "0s"
+                      elif $secs < 3600 then "\($secs / 60 | floor)m"
+                      elif $secs < 86400 then "\($secs / 3600 | floor)h"
+                      else "\($secs / 86400 | floor)d\((($secs % 86400) / 3600) | floor)h"
+                      end;
+                    def has_unknown_container:
+                      (
+                        [
+                          .status.containerStatuses[]?.state.terminated.reason,
+                          .status.initContainerStatuses[]?.state.terminated.reason
+                        ]
+                        | any(. == "ContainerStatusUnknown")
+                      );
+                    def display_status:
+                      .status.reason
+                      // (
+                        [
+                          .status.containerStatuses[]?.state.terminated.reason,
+                          .status.initContainerStatuses[]?.state.terminated.reason
+                        ]
+                        | map(select(. != null and . != ""))
+                        | first
+                      )
+                      // .status.phase
+                      // "Unknown";
+
+                    .items[]
+                    | select(.metadata.deletionTimestamp == null)
+                    | (.status.phase // "Unknown") as $phase
+                    | (.metadata.ownerReferences[0].kind // "None") as $owner
+                    | (finished_epoch | fromdateiso8601) as $ts
+                    | ($now - $ts) as $age_secs
+                    | select(
+                        ($phase == "Failed")
+                        or ($phase == "Unknown")
+                        or ((.status.reason // "") as $r | terminal_reasons | index($r) != null)
+                        or (($phase != "Running") and has_unknown_container)
+                        or ($phase == "Succeeded" and (
+                              $owner != "Job"
+                              or $keep_job_secs == 0
+                              or $age_secs >= $keep_job_secs
+                           ))
+                      )
+                    | [
+                        .metadata.namespace,
+                        .metadata.name,
+                        display_status,
+                        $owner,
+                        human_age($age_secs)
+                      ]
+                    | @tsv
+                  '
+
+                  MATCHED="$(kubectl get pods -A -o json \
+                    | jq -r --argjson now "${NOW_EPOCH}" --argjson keep_job_secs "${KEEP_JOB_SECONDS}" "${JQ_FILTER}" \
+                    | sort -t$'\t' -k1,1 -k2,2)"
+
+                  if [[ -z "${MATCHED}" ]]; then
+                    echo "Nenhum pod lixo encontrado."
+                    exit 0
+                  fi
+
+                  COUNT="$(wc -l <<<"${MATCHED}" | tr -d ' ')"
+                  printf "NAMESPACE\tPOD\tSTATUS\tOWNER\tAGE\n"
+                  printf "%s\n" "${MATCHED}"
+                  echo ""
+                  echo "Removendo ${COUNT} pod(s) (keep-job-hours=${KEEP_JOB_HOURS})..."
+
+                  while IFS=$'\t' read -r ns pods_csv; do
+                    IFS=',' read -r -a pod_list <<<"${pods_csv}"
+                    kubectl -n "${ns}" delete pod "${pod_list[@]}" --ignore-not-found=true
+                  done < <(awk -F'\t' '
+                    {
+                      if (pods[$1] == "") {
+                        pods[$1] = $2
+                      } else {
+                        pods[$1] = pods[$1] "," $2
+                      }
+                    }
+                    END {
+                      for (ns in pods) {
+                        print ns "\t" pods[ns]
+                      }
+                    }
+                  ' <<<"${MATCHED}" | sort -t$'\t' -k1,1)
+
+                  echo "Concluido: ${COUNT} pod(s) processado(s)."

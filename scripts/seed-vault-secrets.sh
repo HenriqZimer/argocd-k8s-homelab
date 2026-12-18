@@ -325,6 +325,34 @@ EOF
   )"
 }
 
+seed_gitlab_agent_token() {
+  local token="${GITLAB_AGENT_TOKEN:-}"
+
+  [[ -n "${token}" ]] || token="$(secret_value gitlab-agent-ogdo ogdo-gitlab-agent-token token)"
+
+  if [[ -z "${token}" ]]; then
+    echo "Skipping gitlab-agent-token: missing GITLAB_AGENT_TOKEN and no existing Kubernetes Secret found." >&2
+    return
+  fi
+
+  vault_kv_put gitlab-agent-token "$(jq -n --arg token "${token}" '{token:$token}')"
+}
+
+seed_gitlab_alerts() {
+  local token="${GITLAB_ALERTS_TOKEN:-}"
+  local url="${GITLAB_ALERTS_URL:-}"
+
+  [[ -n "${token}" ]] || token="$(secret_value monitoring gitlab-alerts-token token)"
+  [[ -n "${url}" ]] || url="$(secret_value monitoring gitlab-alerts-token url)"
+
+  if [[ -z "${token}" || -z "${url}" ]]; then
+    echo "Skipping gitlab-alerts: missing GITLAB_ALERTS_TOKEN/GITLAB_ALERTS_URL and no existing Kubernetes Secret found." >&2
+    return
+  fi
+
+  vault_kv_put gitlab-alerts "$(jq -n --arg token "${token}" --arg url "${url}" '{token:$token, url:$url}')"
+}
+
 require_tool jq
 require_tool kubectl
 require_tool yq
@@ -362,3 +390,5 @@ seed_romm_credentials
 seed_streaming_broker_secret
 seed_vaultwarden_credentials
 seed_talos_worker_config
+seed_gitlab_agent_token
+seed_gitlab_alerts

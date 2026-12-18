@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cluster-pod-cleanup
+description: Scheduled cleanup of stale Failed, Unknown, Evicted, and old Completed pods
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

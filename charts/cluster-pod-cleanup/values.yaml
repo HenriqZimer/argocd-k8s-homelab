@@ -1,0 +1,17 @@
+namespace: scheduling
+
+image:
+  repository: docker.io/alpine/k8s
+  tag: "1.36.8"
+  pullPolicy: IfNotPresent
+
+schedule: "15 4 * * *"
+keepJobHours: 24
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
