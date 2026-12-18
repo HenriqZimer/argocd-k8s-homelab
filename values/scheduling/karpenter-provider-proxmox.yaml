@@ -32,7 +32,7 @@ serviceAccount:
 
 # -- Log verbosity level.
 # Can be one of 'debug', 'info', or 'error'
-logVerbosityLevel: debug
+logVerbosityLevel: info
 
 # -- Proxmox cluster config stored in secrets.
 existingConfigSecret: karpenter-proxmox-credentials
