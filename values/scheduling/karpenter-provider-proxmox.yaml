@@ -243,11 +243,8 @@ customResources:
             namespace: kube-system
         # -- Agrupa as VMs provisionadas pelo Karpenter num pool dedicado do
         # Proxmox (visibilidade/quota separada das VMs estaticas do Terraform).
-        # O pool precisa existir no Proxmox ANTES de habilitar isto, senao o
-        # clone da VM falha: crie com
-        #   pvesh create /pools --poolid karpenter
-        # (ou Datacenter > Permissions > Pools na UI), depois descomente:
-        # resourcePool: karpenter
+        # Pool criado em arceus via `pvesh create /pools --poolid karpenter`.
+        resourcePool: karpenter
         #
         # -- Aplica um Security Group do firewall do Proxmox as VMs
         # provisionadas. Tambem precisa existir antes (Datacenter > Firewall >
