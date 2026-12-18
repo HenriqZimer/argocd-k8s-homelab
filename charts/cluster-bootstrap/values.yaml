@@ -19,6 +19,7 @@ namespaces:
   - name: aluga-ai-prod
   - name: assina-ai-prod
   - name: lembra-ai-prod
+  - name: gitlab-agent-ogdo
 
 gitlabAgent:
   enabled: true

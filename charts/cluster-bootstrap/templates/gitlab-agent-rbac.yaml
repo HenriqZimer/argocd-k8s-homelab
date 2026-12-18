@@ -1,5 +1,32 @@
 {{- if and .Values.gitlabAgent .Values.gitlabAgent.enabled }}
-{{- $groupId := .Values.gitlabAgent.groupId }}
+---
+# Permissoes minimas para eleicao de lider e eventos do agentk no proprio namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gitlab-agent-ogdo-leader
+  namespace: gitlab-agent-ogdo
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-ogdo-leader
+  namespace: gitlab-agent-ogdo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: gitlab-agent-ogdo-leader
+subjects:
+  - kind: ServiceAccount
+    name: ogdo-gitlab-agent
+    namespace: gitlab-agent-ogdo
 ---
 # Leitura de recursos cluster-scoped (nodes/namespaces) para o Dashboard Kubernetes na UI do GitLab.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -11,47 +38,35 @@ rules:
     resources: ["nodes", "namespaces"]
     verbs: ["get", "list", "watch"]
 ---
-# Dashboard UI (user_access): somente leitura (ClusterRole/view nao inclui Secrets).
+# Dashboard UI (user_access com access_as: agent): somente leitura (ClusterRole/view nao inclui Secrets).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: gitlab-agent-ogdo-user-view
+  name: gitlab-agent-ogdo-agent-view
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: view
 subjects:
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:developer" $groupId | quote }}
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:maintainer" $groupId | quote }}
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:owner" $groupId | quote }}
+  - kind: ServiceAccount
+    name: ogdo-gitlab-agent
+    namespace: gitlab-agent-ogdo
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: gitlab-agent-ogdo-user-cluster-view
+  name: gitlab-agent-ogdo-agent-cluster-view
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: gitlab-agent-ogdo-cluster-view
 subjects:
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:developer" $groupId | quote }}
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:maintainer" $groupId | quote }}
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group_role:%s:owner" $groupId | quote }}
+  - kind: ServiceAccount
+    name: ogdo-gitlab-agent
+    namespace: gitlab-agent-ogdo
 {{- range .Values.gitlabAgent.ciNamespaces }}
 ---
-# CI/CD Tunnel (ci_access): edit restrito aos namespaces do grupo ogdo-tech.
+# CI/CD Tunnel (ci_access com access_as: agent): edit restrito aos namespaces do grupo ogdo-tech.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -62,8 +77,8 @@ roleRef:
   kind: ClusterRole
   name: edit
 subjects:
-  - kind: Group
-    apiGroup: rbac.authorization.k8s.io
-    name: {{ printf "gitlab:group:%s" $groupId | quote }}
+  - kind: ServiceAccount
+    name: ogdo-gitlab-agent
+    namespace: gitlab-agent-ogdo
 {{- end }}
 {{- end }}

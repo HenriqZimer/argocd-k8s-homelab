@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gitlab-agent-extras
+description: VaultAuth e VaultStaticSecret do token do GitLab Agent (ogdo)
+type: application
+version: 0.1.0

@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitlab-agent
+  namespace: development
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: homelab
+  sources:
+    - repoURL: https://charts.gitlab.io
+      chart: gitlab-agent
+      targetRevision: "2.34.0"
+      helm:
+        releaseName: ogdo
+        valueFiles:
+          - $values/values/development/gitlab-agent.yaml
+    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/henriqzimer/argocd-k8s-homelab.git
+      targetRevision: main
+      path: charts/gitlab-agent-extras
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitlab-agent-ogdo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
