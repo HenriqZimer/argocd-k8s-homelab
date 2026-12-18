@@ -228,7 +228,7 @@ customResources:
         region: pve
         bootDevice:
           storage: local-lvm
-          size: 30Gi
+          size: 50Gi
         tags:
           - k8s
           - karpenter-talos
@@ -271,8 +271,10 @@ customResources:
       enabled: true
       spec:
         limits:
-          cpu: "128"
-          memory: 256Gi
+          # Alinhado a folga real observada no host arceus (~40.7Gi RAM livre e 29 vCPUs
+          # livres com overcommit 2x), deixando margem de seguranca para o hypervisor.
+          cpu: "24"
+          memory: 40Gi
         template:
           spec:
             terminationGracePeriod: 1m
@@ -289,6 +291,12 @@ customResources:
               - key: "topology.kubernetes.io/region"
                 operator: In
                 values: ["pve"]
+              - key: "karpenter.proxmox.sinextra.dev/instance-cpu"
+                operator: Gt
+                values: ["1"]
+              - key: "karpenter.proxmox.sinextra.dev/instance-memory"
+                operator: Gt
+                values: ["4095"]
             nodeClassRef:
               group: karpenter.proxmox.sinextra.dev
               kind: ProxmoxNodeClass

@@ -286,6 +286,10 @@ EOF
     return
   fi
 
+  # Substitui o token estatico de bootstrap pelo token efemero (1h) gerado pelo
+  # proprio Karpenter por NodeClaim (grupo system:bootstrappers:karpenter:proxmox).
+  user_data="$(yq 'with(select(document_index == 0); .cluster.token = "{{ .Kubernetes.BootstrapToken }}")' <<<"${user_data}")"
+
   meta_data="$(cat <<'EOF'
 hostname: {{ .Hostname }}
 local-hostname: {{ .Hostname }}
