@@ -57,18 +57,26 @@ controller:
       requests: {cpu: 20m, memory: 64Mi}
       limits: {cpu: 500m, memory: 256Mi}
   externalAttacher:
+    extraArgs:
+      - --leader-election=false
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {cpu: 300m, memory: 128Mi}
   externalProvisioner:
+    extraArgs:
+      - --leader-election=false
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {cpu: 300m, memory: 128Mi}
   externalResizer:
+    extraArgs:
+      - --leader-election=false
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {cpu: 300m, memory: 128Mi}
   externalSnapshotter:
+    extraArgs:
+      - --leader-election=false
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {cpu: 300m, memory: 128Mi}

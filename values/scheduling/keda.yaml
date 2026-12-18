@@ -612,7 +612,8 @@ profiling:
 ## Extra KEDA Operator and Metrics Adapter container arguments
 extraArgs:
   # -- Additional KEDA Operator container arguments
-  keda: {}
+  keda:
+    leader-elect: "false"
   # -- Additional Metrics Adapter container arguments
   metricsAdapter: {}
 

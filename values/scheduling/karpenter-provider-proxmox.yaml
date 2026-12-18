@@ -228,7 +228,7 @@ customResources:
         region: pve
         bootDevice:
           storage: local-lvm
-          size: 50Gi
+          size: 30Gi
         tags:
           - k8s
           - karpenter-talos
@@ -290,10 +290,10 @@ customResources:
                 values: ["pve"]
               - key: "karpenter.proxmox.sinextra.dev/instance-cpu"
                 operator: Gt
-                values: ["1"]
+                values: ["2"]
               - key: "karpenter.proxmox.sinextra.dev/instance-memory"
                 operator: Gt
-                values: ["4095"]
+                values: ["8191"]
             nodeClassRef:
               group: karpenter.proxmox.sinextra.dev
               kind: ProxmoxNodeClass

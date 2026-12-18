@@ -60,8 +60,8 @@ storageClass:
   annotations: {}
 
 leaderElection:
-  # When set to false leader election will be disabled
-  enabled: true
+  # When set to false leader election will be disabled (single replica)
+  enabled: false
 
 ## For RBAC support:
 rbac:

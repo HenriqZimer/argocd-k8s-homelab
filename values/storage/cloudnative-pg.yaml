@@ -10,3 +10,24 @@ resources:
   limits:
     cpu: 250m
     memory: 256Mi
+
+# Replica unica: desabilita leader election para evitar restart em picos do etcd
+# e prefere moltres para desafogar o zapdos.
+additionalArgs:
+  - --leader-elect=false
+
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - moltres
