@@ -524,6 +524,14 @@ runners:
         memory_request_overwrite_max_allowed = "16Gi"
         cpu_limit_overwrite_max_allowed = "8"
         memory_limit_overwrite_max_allowed = "16Gi"
+        helper_cpu_request = "100m"
+        helper_memory_request = "128Mi"
+        helper_cpu_limit = "1"
+        helper_memory_limit = "512Mi"
+        service_cpu_request = "200m"
+        service_memory_request = "512Mi"
+        service_cpu_limit = "2"
+        service_memory_limit = "2Gi"
         poll_timeout = 900
         # Os pods de job caem em nodes do Karpenter; sem isto, a consolidacao (consolidateAfter)
         # remove o node no meio do job: "EvictionByEvictionAPI" / runner_system_failure.

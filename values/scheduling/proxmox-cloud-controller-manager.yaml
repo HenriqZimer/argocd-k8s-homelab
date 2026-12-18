@@ -24,8 +24,10 @@ extraEnvs:
 
 # -- Any extra arguments for proxmox-cloud-controller-manager
 extraArgs:
-  []
-  # - --cluster-name=kubernetes
+  # replicaCount: 1 -> eleicao de lider so derruba o CCM em solucos da API (CrashLoopBackOff
+  # com "leaderelection lost"), travando a inicializacao (remocao do taint uninitialized)
+  # de novos nodes provisionados pelo Karpenter.
+  - --leader-elect=false
 
 # -- List of controllers should be enabled.
 # Use '*' to enable all controllers.

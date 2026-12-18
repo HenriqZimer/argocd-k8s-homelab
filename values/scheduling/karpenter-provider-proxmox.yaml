@@ -32,7 +32,7 @@ serviceAccount:
 
 # -- Log verbosity level.
 # Can be one of 'debug', 'info', or 'error'
-logVerbosityLevel: info
+logVerbosityLevel: debug
 
 # -- Proxmox cluster config stored in secrets.
 existingConfigSecret: karpenter-proxmox-credentials
@@ -53,14 +53,20 @@ config:
     #   region: pve
 
 settings:
+  # -- (float) Razao de overcommit de vCPU para a policy simple-with-cpu-overcommit.
+  # Necessario porque o host Proxmox (arceus) ja tem 30+ vCPUs alocadas pelas VMs estaticas
+  # do K8s (ex.: moltres com 16 vCPUs quase ociosas), e no modo simple 1:1 o Karpenter filtra
+  # todos os instance types e trava o scale-up.
+  cpuOvercommitRatio: 2
+
   # -- The maximum length of a batch window. The longer this is, the more pods we can consider for provisioning at one
   # time which usually results in fewer but larger nodes.
-  batchMaxDuration: 10s
+  batchMaxDuration: 15s
 
   # -- The maximum amount of time with no new ending pods that if exceeded ends the current batching window. If pods arrive
   # faster than this time, the batching window will be extended up to the maxDuration. If they arrive slower, the pods
   # will be batched separately.
-  batchIdleDuration: 1s
+  batchIdleDuration: 5s
 
   # -- How the Karpenter scheduler should treat preferences. Preferences include preferredDuringSchedulingIgnoreDuringExecution
   # node and pod affinities/anti-affinities and ScheduleAnyways topologySpreadConstraints. Can be one of 'Ignore' and 'Respect'
@@ -157,7 +163,7 @@ updateStrategy:
 # -- Prometheus metrics
 metrics:
   # -- Enable Prometheus metrics.
-  enabled: false
+  enabled: true
   # -- Prometheus metrics port.
   port: 8080
 
@@ -194,7 +200,10 @@ extraEnvs:
   #   value: 127.0.0.1
 
 # -- Any extra arguments for Karpenter
-extraArgs: []
+extraArgs:
+  # Permite overcommit controlado de vCPU (usando settings.cpuOvercommitRatio) para que VMs
+  # estaticas com vCPUs ociosas (ex.: moltres 16 vCPUs) nao bloqueiem o scale-up do Karpenter.
+  - --node-policy=simple-with-cpu-overcommit
 
 # -- Additional volumes for Pods
 extraVolumes:
