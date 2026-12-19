@@ -269,10 +269,10 @@ customResources:
       spec:
         limits:
           # Alinhado a folga real observada no host arceus (~34.7Gi RAM livre apos subir
-          # os 3 control-planes para 6GB, e 29+ vCPUs livres com overcommit 2x), deixando
-          # margem de seguranca para o hypervisor.
-          cpu: "24"
-          memory: 32Gi
+          # os 3 control-planes para 6GB), dividido com o pool dedicado gitlab-runner
+          # (8 vCPU / 24Gi) para manter margem de seguranca no hypervisor.
+          cpu: "16"
+          memory: 16Gi
         template:
           spec:
             terminationGracePeriod: 1m
@@ -314,6 +314,53 @@ customResources:
           # Budget absoluto (nao percentual): o default do Karpenter e "10%",
           # que arredonda pra 0 num pool pequeno de homelab e trava a
           # consolidacao/expiracao automatica silenciosamente.
+          budgets:
+            - nodes: "1"
+
+    gitlab-runner:
+      # -- Pool dedicado e isolado para jobs do GitLab Runner (CI/CD).
+      # Taint workload=gitlab-runner:NoSchedule impede que workloads normais e DaemonSets
+      # desnecessarios (CSI/Alloy/MetalLB) subam nas VMs efemeras de CI; apenas Cilium
+      # (operator: Exists) e os job pods do Runner agendam aqui.
+      enabled: true
+      spec:
+        limits:
+          cpu: "8"
+          memory: 24Gi
+        template:
+          spec:
+            terminationGracePeriod: 1m
+            taints:
+              - key: workload
+                value: gitlab-runner
+                effect: NoSchedule
+            requirements:
+              - key: "kubernetes.io/arch"
+                operator: In
+                values: ["amd64"]
+              - key: "karpenter.sh/capacity-type"
+                operator: In
+                values: ["on-demand"]
+              - key: "topology.kubernetes.io/zone"
+                operator: In
+                values: ["arceus"]
+              - key: "topology.kubernetes.io/region"
+                operator: In
+                values: ["pve"]
+              - key: "karpenter.proxmox.sinextra.dev/instance-cpu"
+                operator: Gt
+                values: ["2"]
+              - key: "karpenter.proxmox.sinextra.dev/instance-memory"
+                operator: Gt
+                values: ["8191"]
+            nodeClassRef:
+              group: karpenter.proxmox.sinextra.dev
+              kind: ProxmoxNodeClass
+              name: proxmox
+        disruption:
+          # WhenEmpty evita compactar/recriar VM no meio de pipelines; desliga 10m apos o ultimo job.
+          consolidationPolicy: WhenEmpty
+          consolidateAfter: 10m
           budgets:
             - nodes: "1"
 

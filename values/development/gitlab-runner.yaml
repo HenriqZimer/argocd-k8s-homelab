@@ -111,7 +111,8 @@ terminationGracePeriodSeconds: 3600
 ## Configure the maximum number of concurrent jobs
 ## ref: https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-global-section
 ##
-concurrent: 10
+# Reduzido de 10 para 4 para evitar clones paralelos de VM no local-lvm do arceus.
+concurrent: 4
 
 ## Number of seconds until the forceful shutdown operation times out and exits the process.
 ## ref: https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-global-section
@@ -537,6 +538,12 @@ runners:
         # remove o node no meio do job: "EvictionByEvictionAPI" / runner_system_failure.
         [runners.kubernetes.pod_annotations]
           "karpenter.sh/do-not-disrupt" = "true"
+        # Isola todos os job pods em VMs dedicadas do Karpenter (NodePool gitlab-runner),
+        # protegendo os nos estaticos (zapdos/articuno/moltres) contra picos de CPU/RAM de CI.
+        [runners.kubernetes.node_selector]
+          "karpenter.sh/nodepool" = "gitlab-runner"
+        [runners.kubernetes.node_tolerations]
+          "workload=gitlab-runner" = "NoSchedule"
 
 
   ## Absolute path for an existing runner configuration file
