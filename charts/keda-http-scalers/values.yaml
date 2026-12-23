@@ -274,11 +274,12 @@ httpTargets:
 # Producao: nunca zera (minReplicaCount >= 1), mas reduz de 2 -> 1 fora de pico e
 # escala automaticamente por CPU quando houver carga.
 cpuTargets:
+  # Avisa fica com 2: com 1 réplica o PodDisruptionBudget (minAvailable 1) impede esvaziar o nó.
   - name: avisa-ai-backend-prod
     enabled: true
     namespace: avisa-ai-prod
     deployment: avisa-ai-backend-prod
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 3
     cooldownPeriod: 300
     cpuUtilization: "75"
@@ -287,7 +288,7 @@ cpuTargets:
     enabled: true
     namespace: avisa-ai-prod
     deployment: avisa-ai-web-prod
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 3
     cooldownPeriod: 300
     cpuUtilization: "75"
